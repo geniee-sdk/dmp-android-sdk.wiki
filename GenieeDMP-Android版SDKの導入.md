@@ -1,8 +1,8 @@
-# GenieeDMP SDKの概要
+## GenieeDMP SDKの概要
 
 GenieeDMP SDKは組み込まれたアプリの操作や端末の情報を収集するライブラリです。
 
-## GenieeDMP SDKで計測できるもの
+### GenieeDMP SDKで計測できるもの
 - アプリのインストール
 - 広告流入
 - 任意に組み込まれたイベント
@@ -10,22 +10,25 @@ GenieeDMP SDKは組み込まれたアプリの操作や端末の情報を収集�
 - アプリ内課金イベント
 - インストール済みのアプリ
 
-## データ収集の挙動
+
+### データ収集の挙動
 SDKは収集したデータをGenieeのDMPサーバに送信する前にいったんローカルDBに保存します。
 端末がネットワークに接続しておらずデータ送信に失敗しても、後でネットワークに接続した際に保存データをサーバへ送信します。
 送信に失敗したデータは最大1000件まで保持し、これを超えると古いデータから順番に削除されます。
 
 
-# 組み込み方法と情報収集の仕方
 
-## プロジェクトの設定
+## 組み込み方法と情報収集の仕方
+
+### プロジェクトの設定
 GenieeDMP SDKとともにGoogle Play Servicesも必要となりますのでご注意ください。
 
 - geniee-dmp.x.x.x.jarをプロジェクトのlibsディレクトリにコピー
 - geniee-dmp.x.x.x.jarをプロジェクトの依存関係に追加　
 - com.google.android.gms:play-services:x.x.xをプロジェクトの依存関係に追加
 
-## パーミッションの設定
+
+### パーミッションの設定
 AndroidManifest.xmlに以下の設定を追加してください。
 
 ```
@@ -33,7 +36,7 @@ AndroidManifest.xmlに以下の設定を追加してください。
 <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE"/>
 ```
 
-## トラッキングIDの取得
+### トラッキングIDの取得
 Genieeより発行されるトラッキングIDを控えておいてください。
 アプリケーション組み込みの際に設定します。
 
