@@ -1,11 +1,13 @@
-## Setting Project
+# 1 Setting Project
+
+## 1.1 dependency
 Need GenieeDMP and Google Play Services.
 
 - Copy geniee-dmp.x.x.x.jar to libs directory in project
 - Add geniee-dmp.x.x.x.jar to dependence relationship in project
 - Add com.google.android.gms:play-services:x.x.x to dependence relationship in project
 
-## Setting permission
+## 1.2 Setting permission
 Add setting below to AndroidManifest.xml
 
 ```
@@ -13,7 +15,7 @@ Add setting below to AndroidManifest.xml
 <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE"/>
 ```
 
-## Setup URL scheme
+## 1.3 Setup URL scheme
 Skip this, if you do not use messuring of Convertions
 
 At Convertion messurement, transit from app to browser and going back to app again.
@@ -31,14 +33,14 @@ e.g.(setting)  transit to app in browser URL: myapp://jp.co.geniee.dmp
 </intent-filter>
 ```
 
-## Get Tracking ID
+## 1.4 Get Tracking ID
 Please make note the tracking ID issuing from Geniee.
 Setting at build-in to Application.
 
 
-## Build-in Application
+# 2 Build-in Application
 
-### Initialization Setting
+## 2.1 Initialization Setting
 
 Need to initialization setting before sending Event. Doing inheriting the application in class.
 
@@ -69,7 +71,7 @@ Designate MyApplication in AndroidManifest.xml
 ```
 
 
-### Sending Arbitally Event
+## 2.2 Sending Arbitally Event
 
 You can excute Event sending from GenieeTracking class.
 Use Push Event Method, if sending Event arbitally.
@@ -87,7 +89,7 @@ eventButton.setOnClickListener(new View.OnClickListener() {
 
 ```
 
-### Sending Purchasing Event　
+## 2.3 Sending Purchasing Event　
 Analyize information of purchasing in APP by Geniee DMP(Supported In-app Billing Version 3 API).
 If you use this, excute pushPurchase in GenieeTracker ckass during processing In-app Billing.
 
@@ -125,7 +127,7 @@ protected void onActivityResult(int requestCode, int resultCode, Intent data) {
 
 ```
 
-### Conversion messurement
+## 2.4 Conversion messurement
 
 Add URL schemer in initialization setting as below if using conversion messurement
 
