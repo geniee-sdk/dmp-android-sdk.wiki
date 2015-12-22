@@ -1,11 +1,13 @@
-## プロジェクトの設定
+# 1 プロジェクトの設定
+
+## 1.1 依存関係の追加
 GenieeDMP SDKとともにGoogle Play Servicesも必要となりますのでご注意ください。
 
 - geniee-dmp.x.x.x.jarをプロジェクトのlibsディレクトリにコピー
 - geniee-dmp.x.x.x.jarをプロジェクトの依存関係に追加　
 - com.google.android.gms:play-services:x.x.xをプロジェクトの依存関係に追加
 
-## パーミッションの設定
+## 1.2 パーミッションの設定
 AndroidManifest.xmlに以下の設定を追加してください。
 
 ```
@@ -13,7 +15,7 @@ AndroidManifest.xmlに以下の設定を追加してください。
 <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE"/>
 ```
 
-##URLスキームの設定
+## 1.3 URLスキームの設定
 コンバージョン計測を行う必要がない場合、以下は不要です。
 
 コンバージョン計測の際、アプリからブラウザへと遷移し、再度アプリに遷移します。
@@ -30,14 +32,14 @@ AndroidManifest.xmlに以下の設定を追加してください。
 </intent-filter>
 ```
 
-## トラッキングIDの取得
+## 1.4トラッキングIDの取得
 Genieeより発行されるトラッキングIDを控えておいてください。
 アプリケーション組み込みの際に設定します。
 
 
-## アプリケーションへの組み込み
+# 2 アプリケーションへの組み込み
 
-### 初期設定
+## 2.1 初期設定
 
 イベントの送信を行う前に初期設定を行う必要があります。
 Applicationを継承したクラス内で実施してください。
@@ -69,7 +71,7 @@ AndroidManifest.xmlでMyApplicationを指定
 ```
 
 
-### 任意イベントの送信
+## 2.2 任意イベントの送信
 
 GenieeTrackerクラスからイベント送信処理を実行できます。
 任意のイベントを送信したい場合はpushEventメソッドを利用してください。
@@ -87,7 +89,7 @@ eventButton.setOnClickListener(new View.OnClickListener() {
 
 ```
 
-### 課金イベントの送信
+## 2.3 課金イベントの送信
 GenieeDMPはアプリ内課金（In-app Billing Version 3 API対応）の情報を分析します。
 こちらを利用する際にはIn-app Billingの処理の中で、GenieeTrakerクラスのpushPurchaseメソッドを実行してください。
 
@@ -125,7 +127,7 @@ protected void onActivityResult(int requestCode, int resultCode, Intent data) {
 
 ```
 
-### コンバージョン計測
+## 2.4 コンバージョン計測
 
 コンバージョン計測を行う場合は下記のように初期設定にURLスキーマを追加してください。
 
