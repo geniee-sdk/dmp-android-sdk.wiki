@@ -1,13 +1,31 @@
-# 1 プロジェクトの設定
+# GenieeDMP SDKの概要
 
-## 1.1 依存関係の追加
+GenieeDMP SDKは組み込まれたアプリの操作や端末の情報を収集するライブラリです。
+
+## GenieeDMP SDKで計測できるもの
+- アプリのインストール
+- 広告流入
+- 任意に組み込まれたイベント
+- アプリの起動・停止
+- アプリ内課金イベント
+- インストール済みのアプリ
+
+## データ収集の挙動
+SDKは収集したデータをGenieeのDMPサーバに送信する前にいったんローカルDBに保存します。
+端末がネットワークに接続しておらずデータ送信に失敗しても、後でネットワークに接続した際に保存データをサーバへ送信します。
+送信に失敗したデータは最大1000件まで保持し、これを超えると古いデータから順番に削除されます。
+
+
+# 組み込み方法と情報収集の仕方
+
+## プロジェクトの設定
 GenieeDMP SDKとともにGoogle Play Servicesも必要となりますのでご注意ください。
 
 - geniee-dmp.x.x.x.jarをプロジェクトのlibsディレクトリにコピー
 - geniee-dmp.x.x.x.jarをプロジェクトの依存関係に追加　
 - com.google.android.gms:play-services:x.x.xをプロジェクトの依存関係に追加
 
-## 1.2 パーミッションの設定
+## パーミッションの設定
 AndroidManifest.xmlに以下の設定を追加してください。
 
 ```
@@ -15,31 +33,14 @@ AndroidManifest.xmlに以下の設定を追加してください。
 <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE"/>
 ```
 
-## 1.3 URLスキームの設定
-コンバージョン計測を行う必要がない場合、以下は不要です。
-
-コンバージョン計測の際、アプリからブラウザへと遷移し、再度アプリに遷移します。
-このためURLスキーマからアプリを起動できるように設定します。
-
-以下を参考に、AndroidManifest.xmlに設定を追加してください。
-設定例 (ブラウザでURLをmyapp://jp.co.geniee.dmpとするとアプリに遷移)
-```
-<intent-filter>
-    <action android:name="android.intent.action.VIEW" />
-    <category android:name="android.intent.category.DEFAULT" />
-    <category android:name="android.intent.category.BROWSABLE" />
-    <data android:scheme="myapp" android:host="jp.co.geniee.dmp" />
-</intent-filter>
-```
-
-## 1.4トラッキングIDの取得
+## トラッキングIDの取得
 Genieeより発行されるトラッキングIDを控えておいてください。
 アプリケーション組み込みの際に設定します。
 
 
-# 2 アプリケーションへの組み込み
+## アプリケーションへの組み込み
 
-## 2.1 初期設定
+### 初期設定
 
 イベントの送信を行う前に初期設定を行う必要があります。
 Applicationを継承したクラス内で実施してください。
@@ -49,14 +50,14 @@ Applicationを継承したクラス内で実施してください。
 package jp.co.geniee.app.dmp.sample;
 
 import android.app.Application;
-import jp.co.geniee.sdk.dmp.Config;
 import jp.co.geniee.sdk.dmp.GenieeTracker;
 
 public class MyApplication extends Application {
 
     @Override
     public void onCreate() {
-        GenieeTracker.init(this, new Config("android-app_test"));
+        super.onCreate();
+        GenieeTracker.init(this, "YOUR_TRACKING_ID"); //発行されたトラッキングIDを記述
     }
 }
 ```
@@ -70,11 +71,68 @@ AndroidManifest.xmlでMyApplicationを指定
 
 ```
 
+### 初期化の際のオプション設定
 
-## 2.2 任意イベントの送信
+下記の実装例の様にオプションを指定できます。
 
-GenieeTrackerクラスからイベント送信処理を実行できます。
-任意のイベントを送信したい場合はpushEventメソッドを利用してください。
+```
+GenieeTracker.init(this, "YOUR_TRACKING_ID",
+        new Option().setLocationAfterCVTracking("YOUR_APPLICATION_URL")
+                .enableInstalledAppsCollection(true));
+```
+
+| 設定                       | 値          | 概要                                 |
+|:-------------------------:|:-----------:|:------------------------------------:|
+|setLocationAfterCVTracking |アプリのURL   |コンバージョン計測後に復帰する画面を指定    |
+|enableInstalledAppsCollection   |boolean      |インストール済みアプリの収集機能を有効化する |
+
+
+詳細は以下に別途説明があります。
+
+
+### インストールイベントの送信とコンバージョン計測
+
+アプリの初回起動においてGenieeTrackerが初期化されるとインストールイベントのデータが送信されます。
+デベロッパーが明示的にイベント送信の処理を呼び出す必要はありません。
+もしアプリが削除され、再インストールされた場合はもう一度インストールイベントが送信されます。
+
+またGenieeDMP SDKではWeb広告からのコンバージョン（ユーザがWeb広告をクリックしてインストール）の計測をサポートしています。
+コンバージョン計測を有効にすると、以下のように実行されます。
+
+1.インストールしたアプリが初回起動する
+2.端末のブラウザを立ち上げコンバージョン計測URLにアクセスさせる
+3.ブラウザからカスタムURLスキーマの仕組みを利用して元のアプリ画面に戻る
+
+コンバージョン計測を有効にする場合は、GenieeTrackerのオプションに復帰する画面のURLを指定してください。
+指定しない場合は上記の処理は実行されません。
+
+またブラウザからアプリを開くためのカスタムURLスキームの設定はAndroidManifest.xmlで行います。
+設定例 (ブラウザでURLをmyapp://jp.co.geniee.dmpとするとアプリに遷移)
+```
+<intent-filter>
+    <action android:name="android.intent.action.VIEW" />
+    <category android:name="android.intent.category.DEFAULT" />
+    <category android:name="android.intent.category.BROWSABLE" />
+    <data android:scheme="myapp" android:host="jp.co.geniee.dmp" />
+</intent-filter>
+```
+
+アプリ側の実装例
+```
+public class MyApplication extends Application {
+
+    @Override
+    public void onCreate() {
+        GenieeTracker.init(this, "YOUR_TRACING_ID",
+                new Option().setLocationAfterCVTracking("myapp://jp.co.geniee.dmp")
+        );
+    }
+}
+```
+
+### 任意イベントの送信
+
+アプリの処理内で任意のタイミングでイベントの計測を行いたい場合はpushEventメソッドを利用してください。
 
 ボタン押下時のイベントを計測
 ```
@@ -89,7 +147,18 @@ eventButton.setOnClickListener(new View.OnClickListener() {
 
 ```
 
-## 2.3 課金イベントの送信
+また併せて複数の属性値を送信することも可能です。
+```
+Map<String, String> attributes = new HashMap<>();
+attributes.put("level", user.getLevel());
+attributes.put("strength", user.getStrength());
+
+GenieeTracker.pushEvent("attack", attributes);
+
+```
+
+
+### 課金イベントの送信
 GenieeDMPはアプリ内課金（In-app Billing Version 3 API対応）の情報を分析します。
 こちらを利用する際にはIn-app Billingの処理の中で、GenieeTrakerクラスのpushPurchaseメソッドを実行してください。
 
@@ -127,18 +196,86 @@ protected void onActivityResult(int requestCode, int resultCode, Intent data) {
 
 ```
 
-## 2.4 コンバージョン計測
 
-コンバージョン計測を行う場合は下記のように初期設定にURLスキーマを追加してください。
+### アプリ起動・停止イベントの収集
+
+GenieeTrackerの初期化処理を行うと、アプリの起動と停止を監視し自動でイベントを送信します。
+デベロッパーが送信処理をアプリ内に実装する必要はありません。
+この機能はAndroid 4.0以降の端末でのみ有効です。
+
+### インストール済みアプリの収集
+
+GenieeTrackerの初期化処理の際にオプションを有効にすると自動で端末内のインストール済みアプリの情報を収集します。
+デベロッパーが送信処理を呼び出す実装を行う必要はありません。
+オプションを設定しない場合は無効のままです。
+
+情報の収集はアプリの起動時に行われます。前回の収集から最低１日以上経過しないと次の収集は実施しません。
 
 ```
 public class MyApplication extends Application {
 
     @Override
     public void onCreate() {
-        GenieeTracker.init(this, new Config("android-app_test")
-                .restartAfterCVTracking("myapp://jp.co.geniee.dmp"));
-
+        super.onCreate();
+        GenieeTracker.init(this, "YOUR_TRACING_ID",
+                new Option().enableInstalledAppsCollection(true)
+        );
     }
 }
 ```
+
+ユーザの選択によってインストール済みアプリの収集を無効にする機能を実装する場合は、次のようにGenieeTrackerのオプションを更新してください。
+```
+GenieeTracker.update(new Option().enableInstalledAppsCollection(false));
+```
+
+またGenieeTrackerの初期化処理はアプリが再起動した際に再び実施されますので、ユーザが無効にする選択をした場合はSharedPreferencesに保持するなどして、GenieeTrackerのオプションを切り替えるよう実装してください。
+
+```
+public class MyApplication extends Application {
+
+    @Override
+    public void onCreate() {
+        super.onCreate();
+
+        Context context = getApplicationContext();
+        SharedPreferences preferences =
+                context.getSharedPreferences("YOURE_PREFERENCES_NAME", Context.MODE_PRIVATE);
+        boolean isAppsCollectionEnabled = preferences.getBoolean("isAppsCollectionEnabled", true);
+
+        GenieeTracker.init(this, "YOUR_TRACING_ID",
+                new Option().enableInstalledAppsCollection(isAppsCollectionEnabled)
+        );
+    }
+
+}
+
+```
+
+## 初期化処理のインタフェース変更
+
+v1.1.0で初期処理に変更が加えられ、v1.0.xで提供されていたインターフェースが非推奨となりました。
+今後のアップデートで廃止される予定です。
+
+```
+
+// 廃止予定
+GenieeTracker.init(this, new Config("YOUR_TRACING_ID"));
+
+// v1.1.0より
+GenieeTracker.init(this, "YOUR_TRACING_ID");
+
+// v1.1.0より (オプションを指定する場合)
+GenieeTracker.init(this, "YOUR_TRACING_ID",
+        new Option().enableInstalledAppsCollection(isAppsCollectionEnabled)
+);
+
+
+```
+
+
+## 変更履歴
+
+### v1.1.0
+- インストール済みアプリ情報収集機能の追加
+- 初期化処理、オプションの変更
