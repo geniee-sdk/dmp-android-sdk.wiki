@@ -2,7 +2,15 @@
 
 GenieeDMP SDKは組み込まれたアプリの操作や端末の情報を収集するライブラリです。
 
-## 1.1 Android版 SDKで計測できるもの
+## 1.1 対象OSバージョン
+
+Android 4.0以降
+
+- アプリのminSdkVersionにAPIレベル10(Android 2.3.3)を指定可能ですが、該当の端末では一部機能が制限されます。
+- APIレベル14(Android 4.0)以降で全ての機能がサポートされています。
+
+## 1.2 Android版 SDKで計測できるもの
+
 - アプリのインストール
 - コンバージョン計測（広告流入によるインストール）
 - 任意に設定したイベント
@@ -10,24 +18,36 @@ GenieeDMP SDKは組み込まれたアプリの操作や端末の情報を収集�
 - アプリ内課金イベント
 - 端末内のインストール済みアプリ
 
-## 1.2 データ収集の挙動
+## 1.3 データ収集の挙動
+
 SDKで収集したデータは集計サーバに送信する前にいったんローカルDBに保存されます。
-端末が一時的にネットワークに接続していない場合、後でネットワークに接続した際に保存したデータをサーバへ送信します。
+端末が一時的にネットワークに接続していなかった場合、その後アプリが通信可能な状態になってから保存データをサーバへ送信します。
 データは最大1000件まで保持し、これを超えると古いデータから順番に削除されます。
 （保存件数の上限は今後変更される可能性があります）
+
+## 1.4 トラッキングIDの取得
+Geniee SDKを利用するにあたりトラッキングIDを設定する必要があります。
+トラッキングIDの取得については別途ご案内いたします。
 
 # 2 SDK組み込み
 
 ## 2.1 プロジェクトの設定
+
 ### ライブラリの追加
 
-GenieeDMP SDKとともにGoogle Play Servicesも必要となりますのでご注意ください。
+GenieeDMP SDKの他にGoogle Play Servicesも必要となります。
 
-- geniee-dmp.x.x.x.jarをプロジェクトのlibsディレクトリにコピー
-- geniee-dmp.x.x.x.jarをプロジェクトの依存関係に追加　
+- geniee-dmp.x.x.x.jarをプロジェクト内の適当なディレクトリに置き、依存関係を追加
 - com.google.android.gms:play-services:x.x.xをプロジェクトの依存関係に追加
 
+(x.x.xの部分はバージョン。不具合が発見された等の例外を除き、最新のバージョンを推奨します。)
+
+参考:Android Studioでの依存関係の設定
+
+![](images/dependencies.png)
+
 ### パーミッションの設定
+
 AndroidManifest.xmlに以下の設定を追加してください。
 
 ```
@@ -35,17 +55,13 @@ AndroidManifest.xmlに以下の設定を追加してください。
 <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE"/>
 ```
 
-### トラッキングIDの取得
-Genieeより発行されるトラッキングIDを控えておいてください。
-アプリケーション組み込みの際に設定します。
+## 2.2 初期処理の実装
 
-
-## 2.2 初期設定の実装
+トラッキングを行う前に初期処理が必要です。
 
 ### Applicationクラスの作成
 
-イベントの送信を行う前に初期設定を行う必要があります。
-初期設定はApplicationを継承したクラス内で実施してください。
+Applicationを継承したクラスを作成し、初期処理を実施します。
 
 実装例
 ```
@@ -64,7 +80,7 @@ public class MyApplication extends Application {
 }
 ```
 
-AndroidManifest.xmlでMyApplicationを指定
+また作成したクラスをAndroidManifest.xmlで設定してください。
 ```
 <application
        android:name=".MyApplication"
@@ -73,10 +89,11 @@ AndroidManifest.xmlでMyApplicationを指定
 
 ```
 
-### 初期化の際のオプション設定
+### オプション設定
 
-下記の実装例の様にオプションを指定できます。
+初期処理の際にトラッキングの各種オプションを指定できます。
 
+実装例
 ```
 GenieeTracker.init(this, "YOUR_TRACKING_ID",
         new Option().setLocationAfterCVTracking("YOUR_APPLICATION_URL")
