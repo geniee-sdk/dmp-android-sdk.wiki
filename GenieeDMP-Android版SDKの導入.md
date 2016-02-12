@@ -175,8 +175,7 @@ SDKの初期処理でURLを指定しなかった場合、コンバージョン�
 
 ## 3.3 任意イベントの送信
 
-アプリの処理内で任意のタイミングでデータ収集を行う場合はpushEventメソッドを利用してください。
-
+アプリの処理内で任意のタイミングでデータ収集を行う場合はpushEventメソッドを利用してください。任意の文字列をイベント名として送信することができます。集計レポートで判別できるようイベント名を指定してください。
 
 例: ボタン押下時のイベントを計測
 ```
@@ -185,14 +184,14 @@ eventButton.setOnClickListener(new View.OnClickListener() {
     @Override
     public void onClick(View v) {
         GenieeTracker.pushEvent("click");
-        
+
         ・・・後続の処理・・・
     }
 });
 
 ```
 
-また併せて複数の属性値を送信することも可能です。
+またイベント名以外に複数の属性値を送信することも可能です。
 ```
 Map<String, String> attributes = new HashMap<>();
 attributes.put("level", user.getLevel());
@@ -203,10 +202,11 @@ GenieeTracker.pushEvent("attack", attributes);
 ```
 
 
-## 3.4 課金イベントの送信
-GenieeDMPはアプリ内課金（In-app Billing Version 3 API対応）の情報を分析します。
-こちらを利用する際にはIn-app Billingの処理の中で、GenieeTrakerクラスのpushPurchaseメソッドを実行してください。
+## 3.4 アプリ内課金イベントの送信
 
+SDKにはAndroidのアプリ内課金(In-app Billing Version 3 API)の情報を送るメソッドが用意されています。In-app Billingの処理の中で、GenieeTrakerクラスのpushPurchaseメソッドを実行してください。
+
+実装例
 ```
 @Override
 protected void onActivityResult(int requestCode, int resultCode, Intent data) {
@@ -238,6 +238,8 @@ protected void onActivityResult(int requestCode, int resultCode, Intent data) {
           e.printStackTrace();
       }
   }
+
+iOS版と異なりAndroid版のSDKでは自動でアプリ内課金の情報を
 
 ```
 
