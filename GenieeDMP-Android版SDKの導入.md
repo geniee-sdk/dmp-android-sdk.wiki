@@ -329,3 +329,6 @@ GenieeTracker.init(this, "YOUR_TRACING_ID",
 ## v1.1.0
 - インストール済みアプリ情報収集機能の追加
 - 初期化処理、オプションの変更
+
+## v1.2.0
+- Google Adwordsとの成果計測の連携に対応
